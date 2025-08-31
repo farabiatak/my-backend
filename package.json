@@ -17,6 +17,7 @@
     "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
+    "@pinelab/vendure-plugin-stock-monitoring": "^1.6.0",
     "@vendure/admin-ui-plugin": "3.3.6",
     "@vendure/asset-server-plugin": "3.3.6",
     "@vendure/core": "3.3.6",

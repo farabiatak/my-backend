@@ -10,11 +10,14 @@ import {
 import { defaultEmailHandlers, EmailPlugin, FileBasedTemplateLoader } from '@vendure/email-plugin';
 import { AssetServerPlugin } from '@vendure/asset-server-plugin';
 import { AdminUiPlugin } from '@vendure/admin-ui-plugin';
+import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
+
 import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
 import 'dotenv/config';
 import path from 'path';
 import { PrintPlugin } from './plugins/print/print.plugin';
 import { OrderPdfUploadPlugin } from './plugins/order-pdf-upload/order-pdf-upload.plugin';
+import { ProductFeedPlugin } from './plugins/product-feed/product-feed.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const serverPort = +process.env.PORT || 3000;
@@ -61,24 +64,12 @@ export const config: VendureConfig = {
     },
     // When adding or altering custom field definitions, the database will
     // need to be updated. See the "Migrations" section in README.md.
-    customFields: {Order: [
-      // … varsa diğer customFields …
-      {
-        name: 'pdfUrl',
-        type: 'string',
-        nullable: true,
-        label: [
-          { languageCode: LanguageCode.en, value: 'PDF URL' },
-          { languageCode: LanguageCode.tr, value: 'PDF Bağlantısı' },
-        ],
-        ui: {
-          list: false,    // listede gösterme
-          readonly: false // düzenlenebilirlik
-        },
-      },
-    ]},
+    customFields: {},
     plugins: [
         GraphiqlPlugin.init(),
+        StockMonitoringPlugin.init({
+        threshold: 10,
+        }),
         AssetServerPlugin.init({
             route: 'assets',
             assetUploadDir: path.join(__dirname, '../static/assets'),
@@ -115,11 +106,13 @@ export const config: VendureConfig = {
                 outputPath: path.join(__dirname, '../admin-ui/dist'),
                 extensions: [
                     PrintPlugin.ui,
+                    StockMonitoringPlugin.ui
                 ],
                 devMode: true,
             }),
         }),
         PrintPlugin.init({}),
         OrderPdfUploadPlugin.init(),
+        ProductFeedPlugin.init({}),
     ],
 };
